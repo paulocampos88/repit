@@ -17,4 +17,8 @@ if (!isNeonConfigured && import.meta.env.DEV) {
 // the SDK reads it from the URL and swaps it for a session.
 export const AUTH_VERIFIER_PARAM = 'neon_auth_session_verifier'
 
-export const neon = isNeonConfigured ? createClient(neonUrl) : null
+// Auth goes through our own /api/auth proxy (api/auth.js) so the session
+// cookie lives on the app's domain — Safari blocks the Neon-domain cookie.
+export const neon = isNeonConfigured
+  ? createClient(neonUrl, { auth: { url: `${window.location.origin}/api/auth` } })
+  : null
