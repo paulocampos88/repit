@@ -28,6 +28,6 @@ dist-ssr
 
 .vercel
 
-# Supabase env vars (never commit secrets)
+# Env vars (never commit secrets)
 .env
 .env.local
