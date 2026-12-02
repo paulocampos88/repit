@@ -14,6 +14,7 @@ import AuthButton from './components/AuthButton'
 import SaveClipButton from './components/SaveClipButton'
 import { useYouTubePlayer } from './hooks/useYouTubePlayer'
 import { useAuth } from './hooks/useAuth'
+import { AUTH_VERIFIER_PARAM } from './lib/neonClient'
 import { fetchVideoMeta } from './lib/videoMeta'
 import { upsertHistory } from './lib/history'
 import { addFavorite, removeFavorite, isFavorite } from './lib/favorites'
@@ -87,6 +88,9 @@ function App() {
     params.set('a', String(Math.round(loopStart)))
     if (loopEnd !== null) params.set('b', String(Math.round(loopEnd)))
     params.set('speed', String(speed))
+    // Keep the sign-in verifier until the auth SDK has consumed (and removed) it
+    const verifier = new URLSearchParams(window.location.search).get(AUTH_VERIFIER_PARAM)
+    if (verifier) params.set(AUTH_VERIFIER_PARAM, verifier)
     window.history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`)
   }, [videoId, loopStart, loopEnd, speed])
 

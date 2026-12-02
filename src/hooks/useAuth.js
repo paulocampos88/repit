@@ -1,25 +1,25 @@
 import { useEffect, useState } from 'react'
-import { supabase, isSupabaseConfigured } from '../lib/supabaseClient'
+import { neon, isNeonConfigured, AUTH_VERIFIER_PARAM } from '../lib/neonClient'
 
 export function useAuth() {
   const [session, setSession] = useState(null)
-  const [loading, setLoading] = useState(isSupabaseConfigured)
+  const [loading, setLoading] = useState(isNeonConfigured)
 
   useEffect(() => {
-    if (!isSupabaseConfigured) {
+    if (!isNeonConfigured) {
       setLoading(false)
       return
     }
 
     let active = true
 
-    supabase.auth.getSession().then(({ data }) => {
+    neon.auth.getSession().then(({ data }) => {
       if (!active) return
       setSession(data.session)
       setLoading(false)
     })
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data: listener } = neon.auth.onAuthStateChange((_event, newSession) => {
       if (!active) return
       setSession(newSession)
     })
@@ -31,22 +31,29 @@ export function useAuth() {
   }, [])
 
   async function signInWithGoogle() {
-    if (!isSupabaseConfigured) return
-    await supabase.auth.signInWithOAuth({
+    if (!isNeonConfigured) return
+    const redirectUrl = new URL(window.location.href)
+    redirectUrl.hash = ''
+    redirectUrl.searchParams.delete(AUTH_VERIFIER_PARAM)
+    const { error } = await neon.auth.signInWithOAuth({
       provider: 'google',
-      options: {
-        redirectTo: window.location.origin + window.location.pathname + window.location.search,
-      },
+      options: { redirectTo: redirectUrl.href },
     })
+    if (error) console.error('[repit] signInWithGoogle:', error.message)
   }
 
   async function signOut() {
-    if (!isSupabaseConfigured) return
-    await supabase.auth.signOut()
+    if (!isNeonConfigured) return
+    const { error } = await neon.auth.signOut()
+    if (error) {
+      console.error('[repit] signOut:', error.message)
+      return
+    }
+    setSession(null)
   }
 
   return {
-    isEnabled: isSupabaseConfigured,
+    isEnabled: isNeonConfigured,
     loading,
     session,
     user: session?.user ?? null,

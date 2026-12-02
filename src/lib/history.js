@@ -1,4 +1,4 @@
-import { supabase } from './supabaseClient'
+import { neon } from './neonClient'
 
 export async function upsertHistory({
   userId,
@@ -9,8 +9,8 @@ export async function upsertHistory({
   loopEnd,
   speed,
 }) {
-  if (!supabase || !userId || !videoId) return
-  const { error } = await supabase.from('history').upsert(
+  if (!neon || !userId || !videoId) return
+  const { error } = await neon.from('history').upsert(
     {
       user_id: userId,
       video_id: videoId,
@@ -27,8 +27,8 @@ export async function upsertHistory({
 }
 
 export async function fetchHistory(userId, limit = 30) {
-  if (!supabase || !userId) return []
-  const { data, error } = await supabase
+  if (!neon || !userId) return []
+  const { data, error } = await neon
     .from('history')
     .select('*')
     .eq('user_id', userId)
@@ -42,8 +42,8 @@ export async function fetchHistory(userId, limit = 30) {
 }
 
 export async function deleteHistoryItem(userId, id) {
-  if (!supabase || !userId) return
-  const { error } = await supabase
+  if (!neon || !userId) return
+  const { error } = await neon
     .from('history')
     .delete()
     .eq('user_id', userId)
@@ -52,7 +52,7 @@ export async function deleteHistoryItem(userId, id) {
 }
 
 export async function clearHistory(userId) {
-  if (!supabase || !userId) return
-  const { error } = await supabase.from('history').delete().eq('user_id', userId)
+  if (!neon || !userId) return
+  const { error } = await neon.from('history').delete().eq('user_id', userId)
   if (error) console.error('[repit] clearHistory:', error.message)
 }

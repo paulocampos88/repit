@@ -1,8 +1,8 @@
-import { supabase } from './supabaseClient'
+import { neon } from './neonClient'
 
 export async function fetchClips(userId, limit = 50) {
-  if (!supabase || !userId) return []
-  const { data, error } = await supabase
+  if (!neon || !userId) return []
+  const { data, error } = await neon
     .from('clips')
     .select('*')
     .eq('user_id', userId)
@@ -16,8 +16,8 @@ export async function fetchClips(userId, limit = 50) {
 }
 
 export async function addClip({ userId, videoId, title, thumbnailUrl, label, startTime, endTime, speed }) {
-  if (!supabase || !userId || !videoId) return
-  const { error } = await supabase.from('clips').insert({
+  if (!neon || !userId || !videoId) return
+  const { error } = await neon.from('clips').insert({
     user_id: userId,
     video_id: videoId,
     title,
@@ -31,7 +31,7 @@ export async function addClip({ userId, videoId, title, thumbnailUrl, label, sta
 }
 
 export async function deleteClip(userId, id) {
-  if (!supabase || !userId) return
-  const { error } = await supabase.from('clips').delete().eq('user_id', userId).eq('id', id)
+  if (!neon || !userId) return
+  const { error } = await neon.from('clips').delete().eq('user_id', userId).eq('id', id)
   if (error) console.error('[repit] deleteClip:', error.message)
 }

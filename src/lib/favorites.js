@@ -1,8 +1,8 @@
-import { supabase } from './supabaseClient'
+import { neon } from './neonClient'
 
 export async function fetchFavorites(userId) {
-  if (!supabase || !userId) return []
-  const { data, error } = await supabase
+  if (!neon || !userId) return []
+  const { data, error } = await neon
     .from('favorites')
     .select('*')
     .eq('user_id', userId)
@@ -15,8 +15,8 @@ export async function fetchFavorites(userId) {
 }
 
 export async function isFavorite(userId, videoId) {
-  if (!supabase || !userId || !videoId) return false
-  const { data, error } = await supabase
+  if (!neon || !userId || !videoId) return false
+  const { data, error } = await neon
     .from('favorites')
     .select('id')
     .eq('user_id', userId)
@@ -30,8 +30,8 @@ export async function isFavorite(userId, videoId) {
 }
 
 export async function addFavorite({ userId, videoId, title, thumbnailUrl }) {
-  if (!supabase || !userId || !videoId) return
-  const { error } = await supabase.from('favorites').upsert(
+  if (!neon || !userId || !videoId) return
+  const { error } = await neon.from('favorites').upsert(
     { user_id: userId, video_id: videoId, title, thumbnail_url: thumbnailUrl },
     { onConflict: 'user_id,video_id' },
   )
@@ -39,8 +39,8 @@ export async function addFavorite({ userId, videoId, title, thumbnailUrl }) {
 }
 
 export async function removeFavorite(userId, videoId) {
-  if (!supabase || !userId || !videoId) return
-  const { error } = await supabase
+  if (!neon || !userId || !videoId) return
+  const { error } = await neon
     .from('favorites')
     .delete()
     .eq('user_id', userId)

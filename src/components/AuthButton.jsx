@@ -33,8 +33,8 @@ export default function AuthButton({ auth }) {
     )
   }
 
-  const avatarUrl = auth.user.user_metadata?.avatar_url
-  const name = auth.user.user_metadata?.full_name || auth.user.email || 'Conta'
+  const avatarUrl = auth.user.user_metadata?.profileImageUrl
+  const name = auth.user.user_metadata?.displayName || auth.user.email || 'Conta'
 
   return (
     <div className="relative">
